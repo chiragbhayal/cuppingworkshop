@@ -194,8 +194,8 @@ export default function App() {
                 <i aria-hidden="true" /> Cupping Therapy &amp; Recovery Stretching
               </p>
               <h1 data-reveal style={{ '--d': 1 }}>
-                Recover
-                <em>like a pro.</em>
+                MASTER THE ART
+                <em>OF RECOVERY.</em>
               </h1>
               <p className="lead" data-reveal style={{ '--d': 2 }}>
                 One full day of hands-on cupping and recovery stretching. Walk out with a calm, confident recovery session you can run for clients the very next morning.

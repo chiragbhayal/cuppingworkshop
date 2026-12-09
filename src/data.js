@@ -18,8 +18,8 @@ export const WORKSHOP = {
   slug: 'cupping',
   name: 'Cupping Therapy & Recovery Stretching',
   short: 'Cupping & Recovery',
-  price: 1999,
-  earlyBirdOff: 300, // early bird = ₹1,699
+  price: 1000,
+  earlyBirdOff: 301, // early bird = ₹699
   earlyBirdDays: 10, // early bird closes this many days before the batch
   hours: 8,
   format: '1-day workshop',
@@ -125,8 +125,8 @@ export const WORKSHOP_DATES = {
 };
 
 export const COMBOS = [
-  { id: 'cupping-peptide', workshops: ['cupping', 'peptide'], name: 'Cupping + Peptide', includes: 'Cupping & Recovery + Peptide Science', price: 3999, was: 4998 },
-  { id: 'all-4', workshops: ['cupping', 'peptide', 'strength', 'nutrition'], name: 'All 4 workshops', includes: 'Cupping · Peptide · Strength · Nutrition', price: 7999, was: 9996 },
+  // { id: 'cupping-peptide', workshops: ['cupping', 'peptide'], name: 'Cupping + Peptide', includes: 'Cupping & Recovery + Peptide Science', price: 3999, was: 4998 },
+  { id: 'all-4', workshops: ['cupping', 'peptide', 'strength', 'nutrition'], name: 'All 4 workshops', includes: 'Cupping · Peptide · Strength · Nutrition', price: 2499, was: 4000 },
 ];
 
 export const FAQS = [
