@@ -1,0 +1,242 @@
+/* ─────────────────────────────────────────────────────────────
+   CUPPING — PREMIUM LAYER ("luxe"), loaded after styles.css.
+   Adds: second drifting glow + fine grid in the hero, 3D tilt on the hero photo, count-up stats,
+   an italic-serif marquee of the techniques, cursor-follow spotlight + glowing edge on cards,
+   a rotating gradient edge on the price ticket, scroll parallax on the spa photo and a glow in
+   the final card. Delete this file + its import in main.jsx to remove it.
+   ───────────────────────────────────────────────────────────── */
+
+/* Hero atmosphere */
+.hero-glow.hg-2 {
+  right: auto;
+  left: -14%;
+  top: 30%;
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(circle, rgba(238, 246, 214, 0.95), transparent 65%);
+  animation-duration: 22s;
+  animation-direction: alternate-reverse;
+}
+.hero-grid-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(76, 106, 7, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(76, 106, 7, 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask: radial-gradient(60% 70% at 75% 40%, #000 0%, transparent 72%);
+  mask: radial-gradient(60% 70% at 75% 40%, #000 0%, transparent 72%);
+}
+.hero-stats b {
+  font-variant-numeric: tabular-nums;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Hero photo: 3D tilt + light sweep */
+.collage {
+  perspective: 1200px;
+  --rx: 0deg;
+  --ry: 0deg;
+}
+.col-main {
+  position: relative;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.6s var(--ease);
+}
+.col-main::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.22) 48%, transparent 60%);
+  background-size: 250% 100%;
+  animation: gloss 8s ease-in-out infinite;
+}
+@keyframes gloss {
+  0%,
+  60% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+/* Marquee of techniques */
+.marquee {
+  position: relative;
+  overflow: hidden;
+  padding: 20px 0;
+  border-block: 1px solid var(--line);
+  background: linear-gradient(90deg, #f5f9ea, #edf5d6 50%, #f5f9ea);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.mq-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 42s linear infinite;
+}
+.mq-track > span {
+  display: flex;
+}
+.marquee em {
+  display: inline-flex;
+  align-items: center;
+  gap: 28px;
+  padding-right: 28px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 350;
+  font-size: clamp(1.3rem, 2.4vw, 1.9rem);
+  letter-spacing: -0.01em;
+  color: var(--accent-deep);
+  white-space: nowrap;
+}
+.marquee em i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Cursor spotlight + glowing edge */
+[data-spot] {
+  position: relative;
+  isolation: isolate;
+}
+[data-spot]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(153, 194, 41, 0.15), transparent 65%);
+  transition: opacity 0.4s ease;
+}
+[data-spot]::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(153, 194, 41, 0.95), transparent 70%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  transition: opacity 0.4s ease;
+}
+[data-spot]:hover::before,
+[data-spot]:hover::after {
+  opacity: 1;
+}
+.note[data-spot] {
+  border-radius: 0;
+}
+
+/* Price ticket: rotating gradient edge */
+@property --lux-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+.ticket {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    conic-gradient(from var(--lux-angle), #99c229, #eef6d6, #4c6a07, #c9e27a, #99c229) border-box;
+  animation: luxAngle 7s linear infinite;
+}
+@keyframes luxAngle {
+  to {
+    --lux-angle: 360deg;
+  }
+}
+.t-price b {
+  background: linear-gradient(180deg, #1b2113 35%, #4c6a07);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Spa photo: gentle scroll parallax (supported browsers only) */
+@supports (animation-timeline: view()) {
+  .spa-banner img {
+    height: 118%;
+    animation: parallax linear both;
+    animation-timeline: view();
+  }
+  @keyframes parallax {
+    from {
+      transform: translateY(-9%);
+    }
+    to {
+      transform: translateY(0%);
+    }
+  }
+}
+
+/* Final card glow */
+.final {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.final-glow {
+  position: absolute;
+  right: -10%;
+  bottom: -40%;
+  width: 520px;
+  height: 520px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(169, 212, 53, 0.45), transparent 65%);
+  filter: blur(30px);
+  pointer-events: none;
+  animation: drift 16s ease-in-out infinite alternate;
+}
+
+/* Touch / reduced motion */
+@media (hover: none) {
+  [data-spot]::before,
+  [data-spot]::after {
+    display: none;
+  }
+  .col-main {
+    transform: none;
+  }
+}
+@media (max-width: 640px) {
+  .marquee {
+    padding: 14px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mq-track,
+  .ticket,
+  .final-glow,
+  .col-main::after,
+  .spa-banner img {
+    animation: none !important;
+  }
+}
