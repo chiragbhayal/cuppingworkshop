@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { SITE, WORKSHOP, FOUNDER, TESTIMONIALS, PROBLEMS, CUPS, OUTCOMES, AUDIENCE, SCHEDULE, INCLUDES, COMBOS, FAQS } from './data.js';
+import { SITE, WORKSHOP, WORKSHOP_DATES, FACULTY, GALLERY, TESTIMONIALS, PROBLEMS, CUPS, OUTCOMES, AUDIENCE, SCHEDULE, INCLUDES, COMBOS, FAQS } from './data.js';
+import { getUpcomingBatches } from './workshop-dates.js';
 import { useReveal, useOffer, seatLine, formatINR, formatDate, waLink, pad, Faq, Logo, Icon, MobileBar, TopBar, bookable } from './shared.jsx';
 import RegisterModal from './RegisterModal.jsx';
 import SiteFooter from './SiteFooter.jsx';
@@ -24,10 +25,10 @@ const hrs = (x) => (toMin(x.end) - toMin(x.start)) / 60;
 const HANDS_ON = SCHEDULE.filter((x) => x.kind === 'practical').reduce((a, x) => a + hrs(x), 0);
 const AUD_ICONS = ['users', 'spark', 'book', 'shield'];
 
-/** Side view of a cup on skin. Each cup type gets its own small animation. */
+/** Distinct illustrations for the four techniques in the workshop overview. */
 function CupArt({ id }) {
   const glass = 'M78 150 C78 92 96 64 120 64 C144 64 162 92 162 150 Z';
-  const soft = 'M82 150 C82 108 98 86 120 86 C142 86 158 108 158 150 Z';
+  const bamboo = id === 'bamboo';
   return (
     <svg viewBox="20 6 200 184" className={'cup-art art-' + id} aria-hidden="true">
       <defs>
@@ -40,29 +41,24 @@ function CupArt({ id }) {
           <stop offset=".6" stopColor="#eaf3d2" stopOpacity=".55" />
           <stop offset="1" stopColor="#c9df8c" stopOpacity=".45" />
         </linearGradient>
+        <linearGradient id={'bamboo-' + id} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#a88844" />
+          <stop offset=".5" stopColor="#e1cf91" />
+          <stop offset="1" stopColor="#baa15a" />
+        </linearGradient>
       </defs>
       <path d="M0 150 Q60 142 120 150 T240 150 V190 H0 Z" fill={`url(#skin-${id})`} />
       <g className="cup-move">
-        {id === 'sliding' && (
-          <g className="glide-lines">
-            <path d="M24 128 H58" />
-            <path d="M14 112 H48" />
-            <path d="M30 96 H56" />
-          </g>
-        )}
         <path className="cup-bulge" d="M92 150 Q120 112 148 150 Z" fill="#dc9c78" />
         <g className="cup-body">
-          <path d={id === 'silicone' ? soft : glass} fill={id === 'silicone' ? 'rgba(153,194,41,.55)' : `url(#glass-${id})`} stroke="#7f9f2b" strokeWidth="2.5" />
-          {id !== 'silicone' && <path d="M96 140 C96 104 104 84 116 76" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity=".9" />}
-          <rect x={id === 'silicone' ? 76 : 72} y="146" width={id === 'silicone' ? 88 : 96} height="9" rx="4.5" fill={id === 'silicone' ? '#8fb526' : '#cfe39a'} stroke="#7f9f2b" strokeWidth="2" />
-          {(id === 'dry' || id === 'pump' || id === 'sliding') && <rect x="112" y="46" width="16" height="20" rx="4" fill="#99c229" stroke="#4b6807" strokeWidth="2" />}
+          <path d={bamboo ? 'M82 150 L88 66 Q120 56 152 66 L158 150 Z' : glass} fill={`url(#${bamboo ? 'bamboo' : 'glass'}-${id})`} stroke={bamboo ? '#9a7e3d' : '#7f9f2b'} strokeWidth="2.5" />
+          {!bamboo && <path d="M96 140 C96 104 104 84 116 76" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity=".9" />}
+          {bamboo && <path d="M100 72 L97 141 M119 69 V143 M140 72 L144 141 M86 86 Q120 92 154 86" fill="none" stroke="#9a7e3d" strokeWidth="2" opacity=".55" />}
+          {id === 'wet' && <path d="M120 101 C118 108 109 116 109 122 A11 11 0 0 0 131 122 C131 116 122 108 120 101Z" fill="#b97666" opacity=".8" />}
+          {id === 'needle' && <g stroke="#68746a" strokeLinecap="round"><path d="M124 143 L120 88" strokeWidth="2" /><path d="M120 88 L117 65" strokeWidth="4" /><path d="M114 68 L120 67 M115 74 L121 73 M116 80 L122 79" strokeWidth="1.5" /></g>}
+          <rect x="72" y="146" width="96" height="9" rx="4.5" fill="#cfe39a" stroke="#7f9f2b" strokeWidth="2" />
+          {id === 'dry' && <rect x="112" y="46" width="16" height="20" rx="4" fill="#99c229" stroke="#4b6807" strokeWidth="2" />}
         </g>
-        {id === 'pump' && (
-          <g className="pump">
-            <rect x="104" y="18" width="32" height="30" rx="8" fill="#56602f" />
-            <path className="pump-handle" d="M132 26 L178 10 L182 20 L136 38 Z" fill="#56602f" />
-          </g>
-        )}
       </g>
     </svg>
   );
@@ -134,7 +130,7 @@ const tilt = {
   },
 };
 
-const MARQUEE = ['Dry cupping', 'Sliding cupping', 'Silicone cups', 'Pump cups', 'PNF stretching', 'Foam rolling', 'Recovery protocol', 'Client safety'];
+const MARQUEE = [...CUPS.map((c) => c.name), 'PNF stretching', 'Foam rolling', 'Recovery protocol', 'Client safety'];
 
 export default function App() {
   useReveal();
@@ -142,9 +138,11 @@ export default function App() {
   const offer = useOffer();
   const [open, setOpen] = useState(false);
   const [pkg, setPkg] = useState('single');
+  const [initialBatch, setInitialBatch] = useState(null);
   // register() opens the single workshop; register('all-4' | 'cupping-peptide' | 'group') preselects a package.
-  const register = useCallback((p) => {
+  const register = useCallback((p, batchDate) => {
     setPkg(typeof p === 'string' ? p : 'single');
+    setInitialBatch(batchDate || null);
     setOpen(true);
   }, []);
   const close = useCallback(() => setOpen(false), []);
@@ -173,6 +171,7 @@ export default function App() {
             <a href="#cups">The cups</a>
             <a href="#learn">What you learn</a>
             <a href="#day">The day</a>
+            <a href="#workshops">Workshops</a>
             <a href="#price">Pricing</a>
             <a href="#faq">FAQ</a>
           </nav>
@@ -294,12 +293,12 @@ export default function App() {
           <div className="wrap">
             <div className="sec-head" data-reveal>
               <div>
-                <span className="label">The cup collection</span>
+                <span className="label">The cupping techniques</span>
                 <h2>
-                  Four cups. <em>One method.</em>
+                  Four techniques. <em>Explore the differences.</em>
                 </h2>
               </div>
-              <p>Every cup you'll actually use with clients, practised on a partner under supervision.</p>
+              <p>Learn how dry, wet, bamboo and needle cupping differ, with faculty-led demonstrations and guided dry-cupping practice.</p>
             </div>
             <div className="cups">
               {CUPS.map((c, i) => (
@@ -312,7 +311,7 @@ export default function App() {
                     <h3>{c.name}</h3>
                     <p className="cup-line">{c.line}</p>
                     <p className="cup-text">{c.text}</p>
-                    <ul className="zones" aria-label="Practised on">
+                    <ul className="zones" aria-label="Topics covered">
                       {c.zones.map((z) => (
                         <li key={z}>{z}</li>
                       ))}
@@ -415,41 +414,25 @@ export default function App() {
           </ol>
         </section>
 
-        {/* FOUNDER */}
-        <section className="section wrap">
-          <div className="founder" data-reveal data-spot>
-            <div className="founder-photo">
-              {FOUNDER.photo ? (
-                <img src={FOUNDER.photo} alt={FOUNDER.photoAlt || FOUNDER.name} style={{ objectPosition: FOUNDER.photoPos }} loading="lazy" />
+        {/* FACULTY */}
+        <section className="section wrap faculty-sec" id="faculty">
+          <div className={'faculty' + (!FACULTY.photo ? ' faculty-team' : '')} data-reveal data-spot>
+            <div className="faculty-photo">
+              {FACULTY.photo ? (
+                <img src={FACULTY.photo} alt={FACULTY.photoAlt || FACULTY.name} style={{ objectPosition: FACULTY.photoPos }} loading="lazy" />
               ) : (
-                <span className="monogram" aria-hidden="true">
-                  GJ
-                </span>
+                <Icon name="users" size={64} />
               )}
             </div>
-            <div className="founder-copy">
-              <span className="label">Learn from FGIIT</span>
-              {FOUNDER.quote ? (
-                <blockquote>“{FOUNDER.quote}”</blockquote>
-              ) : (
-                <h2>
-                  Taught the FGIIT way: <em>science first, hands on always.</em>
-                </h2>
-              )}
-              <p className="founder-name">
-                <b>{FOUNDER.name}</b> · {FOUNDER.role}
+            <div className="faculty-copy">
+              <span className="label">Learn with our faculty</span>
+              <h2>
+                Guided by faculty. <em>Practised together.</em>
+              </h2>
+              <p className="faculty-name">
+                <b>{FACULTY.name}</b> · {FACULTY.role}
               </p>
-              {FOUNDER.leadTrainer && <p className="founder-extra">Lead trainer: {FOUNDER.leadTrainer}</p>}
-              {FOUNDER.stats.length > 0 && (
-                <dl className="founder-stats">
-                  {FOUNDER.stats.map((s) => (
-                    <div key={s.label}>
-                      <dt>{s.label}</dt>
-                      <dd>{s.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
+              <p className="faculty-bio">{FACULTY.bio}</p>
             </div>
           </div>
           {TESTIMONIALS.length > 0 && (
@@ -464,6 +447,57 @@ export default function App() {
               ))}
             </div>
           )}
+        </section>
+
+        {GALLERY.length > 0 && (
+          <section className="section gallery-sec" id="gallery">
+            <div className="wrap">
+              <div className="sec-head" data-reveal>
+                <div>
+                  <span className="label">Inside FGIIT</span>
+                  <h2>Real people. <em>Shared learning.</em></h2>
+                </div>
+                <p>A look at our academy events and the community you will be learning with.</p>
+              </div>
+              <div className="workshop-gallery">
+                {GALLERY.map((photo, i) => (
+                  <figure key={photo.src} data-reveal style={{ '--d': i }}>
+                    <img src={photo.src} alt={photo.alt} loading="lazy" width="640" height="480" />
+                    <figcaption>{photo.caption}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        <section className="section wrap workshops-sec" id="workshops">
+          <div className="sec-head" data-reveal>
+            <div>
+              <span className="label">The FGIIT workshop series</span>
+              <h2>Four workshops. <em>Keep learning.</em></h2>
+            </div>
+            <p>Explore each workshop, or choose the all-four package and pick a date for every session.</p>
+          </div>
+          <ol className="workshop-list">
+            {Object.entries(WORKSHOP_DATES).map(([slug, workshop], i) => {
+              const next = getUpcomingBatches(workshop)[0];
+              return (
+                <li key={slug} className="workshop-card" data-reveal data-spot style={{ '--d': i % 2 }}>
+                  <span className="workshop-number">{pad(i + 1)}</span>
+                  <div>
+                    <h3>{workshop.name}</h3>
+                    <p>{workshop.description}</p>
+                    <span className="workshop-meta"><Icon name="clock" size={15} /> {workshop.duration}<span>·</span><Icon name="calendar" size={15} /> {formatDate(next.date)}</span>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+          <div className="workshop-combo" data-reveal>
+            <p><b>Make it a complete learning series.</b> All four workshops for {formatINR(COMBOS.find((c) => c.id === 'all-4').price)}.</p>
+            <button className="btn btn-sm" onClick={() => register('all-4')}>Choose all 4 workshops <Icon name="arrow" size={16} /></button>
+          </div>
         </section>
 
         {/* PRICE */}
@@ -484,6 +518,19 @@ export default function App() {
                   </li>
                 ))}
               </ul>
+              <div className="upcoming-batches">
+                <h3>Choose your Sunday</h3>
+                <p>{WORKSHOP.timeLabel} · {SITE.address}</p>
+                <div className="batch-options" aria-label="Upcoming cupping workshop dates">
+                  {offer.upcoming.map((batch, i) => (
+                    <button key={batch.id} className="batch-option" onClick={() => register('single', batch.date)}>
+                      <small>{i === 0 ? 'Next batch' : 'Sunday batch'}</small>
+                      <b>{formatDate(batch.date, { day: 'numeric', month: 'short' })}</b>
+                      <span>{batch.date.slice(0, 4)} <Icon name="arrow" size={14} /></span>
+                    </button>
+                  ))}
+                </div>
+              </div>
               <div className="deals">
                 {COMBOS.map((c) => (
                   <div className="deal" key={c.name} data-spot {...bookable(() => register(c.id))}>
@@ -601,7 +648,7 @@ export default function App() {
       <SiteFooter />
 
       <MobileBar offer={offer} onRegister={register} />
-      <RegisterModal open={open} onClose={close} offer={offer} initialPackage={pkg} />
+      <RegisterModal open={open} onClose={close} offer={offer} initialPackage={pkg} initialBatch={initialBatch} />
     </>
   );
 }

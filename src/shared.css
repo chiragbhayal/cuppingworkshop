@@ -24,6 +24,20 @@ body {
   text-rendering: optimizeLegibility;
   overflow-x: clip;
 }
+/* Hide the page and registration scrollbars while preserving normal scrolling. */
+html,
+body,
+.rf-dialog {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+.rf-dialog::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
 img {
   max-width: 100%;
   display: block;
@@ -213,8 +227,10 @@ p {
 .rf-dialog {
   position: relative;
   width: min(640px, 100%);
+  min-width: 0;
   max-height: calc(100dvh - 32px);
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
   background: var(--card);
   color: var(--ink);
   border-radius: calc(var(--radius) + 8px);
@@ -292,8 +308,11 @@ p {
 }
 .rf-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px 16px;
+}
+.rf-grid > * {
+  min-width: 0;
 }
 @media (max-width: 560px) {
   .rf-grid {
@@ -303,6 +322,7 @@ p {
 .rf-field {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   gap: 6px;
 }
 .rf-label {
@@ -939,9 +959,11 @@ p {
 }
 .rf-select {
   position: relative;
+  min-width: 0;
 }
 .rf-select-btn {
   width: 100%;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -961,6 +983,8 @@ p {
     background-color 0.2s;
 }
 .rf-select-btn > span {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -997,6 +1021,7 @@ p {
 }
 .rf-select-opt {
   width: 100%;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1013,6 +1038,10 @@ p {
   transition:
     background-color 0.12s ease,
     color 0.12s ease;
+}
+.rf-select-opt > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .rf-select-opt:hover:not(:disabled),
 .rf-select-opt.is-active:not(:disabled) {

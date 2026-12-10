@@ -25,23 +25,31 @@ export const WORKSHOP = {
   format: '1-day workshop',
   timeLabel: '9:30 AM – 5:30 PM',
   seatsTotal: 25,
-  // TODO: real batch dates (YYYY-MM-DD). Update seatsTaken as people pay — urgency only shows when it is real.
+  // Five upcoming Sundays. Keep the booking API catalog in sync with this recurrence.
+  schedule: { firstDate: '2027-01-10', intervalDays: 7, count: 5, startsAt: '09:30' },
+  // Optional per-date seat overrides; never carry a past batch's seats into a new Sunday.
   batches: [
     { id: '2027-01-10', date: '2027-01-10', seatsTaken: 0 },
     { id: '2027-02-14', date: '2027-02-14', seatsTaken: 0 },
   ],
 };
 
-export const FOUNDER = {
-  name: 'Mr. Gautam Jani',
-  role: 'Founder, FGIIT Fitness Academy',
-  photo: './gautam-jani.jpeg',
-  photoAlt: "Mr. Gautam Jani, founder of FGIIT, in a white coat with arms crossed",
-  photoPos: '50% 18%', // which part of the photo stays in frame
-  quote: '', // TODO: one line from Mr. Gautam Jani on why this workshop matters
-  leadTrainer: '', // TODO: 'Name — experience and certifications'
-  stats: [], // TODO: e.g. [{ value: '5,000+', label: 'Students trained' }]
+export const FACULTY = {
+  name: 'Dr. Khemiyann R. Dalia',
+  role: 'Faculty, FGIIT Academy',
+  bio: 'Learn cupping and recovery stretching with Dr. Khemiyann through demonstrations, guided practice and time for your questions. Small groups keep the day focused on learning together.',
+  photo: './workshop/dr-khemiyann-dalia.webp',
+  photoAlt: 'Dr. Khemiyann R. Dalia wearing glasses and a blue checked shirt, with arms crossed',
+  photoPos: '50% 50%',
 };
+
+// Existing FGIIT event photography, sourced from the main FG Group site's image library.
+// Replace or extend with approved cupping practical photos when supplied.
+export const GALLERY = [
+  { src: './workshop/academy-session.webp', alt: 'Faculty speaking to participants at an FGIIT academy event', caption: 'Learning together' },
+  { src: './workshop/academy-participants.webp', alt: 'Participants attending an FGIIT academy session', caption: 'A community of learners' },
+  { src: './workshop/academy-event.webp', alt: 'FGIIT team welcoming participants at an academy event', caption: 'Meet the FGIIT community' },
+];
 
 export const TESTIMONIALS = []; // TODO after first batch: { quote, name, role }
 
@@ -60,30 +68,30 @@ export const CUPS = [
     zones: ['Upper back', 'Shoulders'],
   },
   {
-    id: 'sliding',
-    name: 'Sliding cupping',
-    line: 'Glide along the muscle.',
-    text: 'On oiled skin, the cup moves along the muscle line, a lot like a massage stroke. Great for long muscles.',
-    zones: ['Quads', 'Hamstrings', 'Back'],
+    id: 'wet',
+    name: 'Wet cupping',
+    line: 'A distinct cupping technique.',
+    text: 'A faculty-led introduction to how wet cupping differs from dry cupping, with a focus on hygiene, safety and professional scope.',
+    zones: ['Technique overview', 'Hygiene & safety'],
   },
   {
-    id: 'silicone',
-    name: 'Silicone cups',
-    line: 'Flexible, easy to control.',
-    text: 'Squeeze to set the suction. Easy to carry and clean, and ideal for smaller areas and mobile sessions.',
-    zones: ['Calves', 'Forearms'],
+    id: 'bamboo',
+    name: 'Bamboo cupping',
+    line: 'Traditional material. Different feel.',
+    text: 'Explore bamboo cups as a traditional cupping tool and understand how their material and handling differ from glass and silicone.',
+    zones: ['Traditional cups', 'Tools & handling'],
   },
   {
-    id: 'pump',
-    name: 'Pump cups',
-    line: 'Precise suction, every time.',
-    text: 'A hand pump sets exactly how strong the suction is, so you can start light and adjust for each client.',
-    zones: ['Back', 'Shoulders', 'Thighs'],
+    id: 'needle',
+    name: 'Needle cupping',
+    line: 'Understand the specialist approach.',
+    text: 'An introduction to cupping used alongside acupuncture, including how it differs from other techniques and where specialist training is needed.',
+    zones: ['Technique overview', 'Professional scope'],
   },
 ];
 
 export const OUTCOMES = [
-  { t: 'Apply cupping safely', d: 'Dry, sliding, silicone and pump cups on back, shoulders, quads, hamstrings and calves.' },
+  { t: 'Understand the cupping techniques', d: 'Dry, wet, bamboo and needle cupping, plus guided dry-cupping practice and an introduction to silicone and pump cups.' },
   { t: 'Know who not to treat', d: 'Contraindications, hygiene, sterilising cups and client consent, done right.' },
   { t: 'Stretch with purpose', d: 'Static, dynamic and PNF stretching, plus foam rolling, practised on a partner.' },
   { t: 'Run a full session', d: 'A 20–30 minute post-workout recovery protocol you can repeat with any client.' },
@@ -101,8 +109,8 @@ export const AUDIENCE = [
 // start / end in 24h "HH:MM" — drives the day dial
 export const SCHEDULE = [
   { start: '09:30', end: '10:30', title: 'Recovery science & cupping theory', note: 'Muscle fatigue, DOMS, fascia, and how cupping fits in.', kind: 'theory' },
-  { start: '10:30', end: '13:00', title: 'Cupping demo & partner practical', note: 'Every cup type, practised on a partner under supervision.', kind: 'practical' },
-  { start: '13:00', end: '14:00', title: 'Lunch break', note: 'One hour. Lunch is not included in the fee.', kind: 'break' },
+  { start: '10:30', end: '13:00', title: 'Cupping demo & partner practical', note: 'An overview of the cupping techniques, followed by supervised dry-cupping partner practice.', kind: 'practical' },
+  { start: '13:00', end: '14:00', title: 'Lunch together', note: 'Lunch is provided and included in your fee. Take a break and get to know your fellow participants.', kind: 'break' },
   { start: '14:00', end: '16:00', title: 'Stretching & foam rolling practical', note: 'Static, dynamic and PNF stretching, plus foam rolling.', kind: 'practical' },
   { start: '16:00', end: '17:00', title: 'Build a full client session, in pairs', note: 'Put it together into a 20–30 minute recovery protocol.', kind: 'practical' },
   { start: '17:00', end: '17:30', title: 'Q&A and certificates', note: 'Your questions answered, and your certificate in hand.', kind: 'theory' },
@@ -113,15 +121,16 @@ export const INCLUDES = [
   'PDF notes and stretching chart',
   'FGIIT Certificate of Participation',
   'Access to the batch WhatsApp community',
+  'Lunch with the faculty and participants',
 ];
 
-// Every workshop's batches, so a combo can pick a date for each one. Keep in step with each page's WORKSHOP.batches
-// and fg-api src/controllers/public/fgiit-workshop/catalog.js. Live seats come from the API when it answers.
+// One schedule per workshop drives both the overview and combo date selectors.
+// The booking API must accept these rolling dates before deployment.
 export const WORKSHOP_DATES = {
-  cupping: { short: 'Cupping & Recovery', batches: ['2027-01-10', '2027-02-14'] },
-  peptide: { short: 'Peptide Science', batches: ['2027-01-17', '2027-02-21'] },
-  strength: { short: 'Weightlifting & Powerlifting', batches: ['2027-01-24', '2027-02-28'] },
-  nutrition: { short: 'Healthy Recipes', batches: ['2027-01-31', '2027-03-07'] },
+  cupping: { short: WORKSHOP.short, name: WORKSHOP.name, description: 'Cupping techniques, recovery stretching and a full client session.', duration: '8 hours', schedule: WORKSHOP.schedule },
+  peptide: { short: 'Peptide Science', name: 'Peptide & Anabolic Science', description: 'An educational introduction to peptide science, research and responsible practice.', duration: '4 hours', schedule: { firstDate: '2027-01-17', intervalDays: 7, count: 5, startsAt: '00:00' } },
+  strength: { short: 'Weightlifting & Powerlifting', name: 'Weightlifting & Powerlifting', description: 'Lifting technique, coached practicals and strength programming.', duration: '8 hours', schedule: { firstDate: '2027-01-24', intervalDays: 7, count: 5, startsAt: '09:30' } },
+  nutrition: { short: 'Healthy Recipes', name: 'Healthy & Weight Loss Recipes', description: 'Practical recipe sessions, meal planning and everyday nutrition.', duration: '8 hours', schedule: { firstDate: '2027-01-31', intervalDays: 7, count: 5, startsAt: '09:30' } },
 };
 
 export const COMBOS = [
@@ -132,7 +141,8 @@ export const COMBOS = [
 export const FAQS = [
   { q: 'Do I need a physio background?', a: 'No. Basic gym or training experience is enough. We start from the fundamentals.' },
   { q: 'What should I bring and wear?', a: 'Comfortable training clothes, a water bottle and a notebook. Everything else is provided.' },
-  { q: 'Is lunch included?', a: "There's a 1-hour lunch break. Lunch isn't included in the fee." },
+  { q: 'Is lunch included?', a: 'Yes. Lunch is provided and included in your workshop fee. We break from 1:00 PM to 2:00 PM so you can eat together, meet the faculty and connect with the other participants.' },
+  { q: 'Can I choose a later workshop date?', a: 'Yes. Choose from the next five Sunday batches when you register. The dates update automatically as each workshop begins.' },
   { q: 'What certificate will I get?', a: 'An FGIIT Certificate of Participation with a unique ID you can verify.' },
   { q: 'Can I pay in parts or as a group?', a: 'Coming as 3 or more? Choose the number of seats when you book and each seat gets 10% off automatically. One payment covers everyone.' },
   { q: 'Can I get a refund?', a: 'No. Workshop fees are non-refundable once your seat is booked.' },

@@ -2,6 +2,7 @@
 // Identical in all four workshop folders so each folder stays a standalone app.
 import { useEffect, useState } from 'react';
 import { SITE, WORKSHOP } from './data.js';
+import { earlyBirdEnd, getUpcomingBatches } from './workshop-dates.js';
 
 export const formatINR = (n) => '₹' + Number(n).toLocaleString('en-IN');
 
@@ -60,18 +61,16 @@ function useNow(interval = 1000) {
  */
 export function useOffer() {
   const now = useNow();
-  const batches = WORKSHOP.batches;
-  const upcoming = batches.filter((b) => new Date(b.date + 'T23:59:59').getTime() >= now);
-  const batch = upcoming[0] || batches[batches.length - 1];
-  const ebEnd = new Date(batch.date + 'T23:59:59');
-  ebEnd.setDate(ebEnd.getDate() - WORKSHOP.earlyBirdDays);
+  const upcoming = getUpcomingBatches(WORKSHOP, now);
+  const batch = upcoming[0];
+  const ebEnd = new Date(earlyBirdEnd(batch.date, WORKSHOP.earlyBirdDays));
   const diff = Math.max(0, ebEnd.getTime() - now);
-  const early = diff > 0;
+  const early = now <= ebEnd.getTime();
   const seatsTaken = batch.seatsTaken || 0;
   const seatsLeft = Math.max(0, WORKSHOP.seatsTotal - seatsTaken);
   return {
     batch,
-    upcoming: upcoming.length ? upcoming : [batch],
+    upcoming,
     early,
     ebEnd,
     price: early ? WORKSHOP.price - WORKSHOP.earlyBirdOff : WORKSHOP.price,

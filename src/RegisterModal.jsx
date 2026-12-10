@@ -6,12 +6,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { COMBOS, SITE, WORKSHOP, WORKSHOP_DATES } from './data.js';
 import { formatDate, formatINR, Icon, waLink } from './shared.jsx';
+import { batchStart, earlyBirdEnd, getUpcomingBatches } from './workshop-dates.js';
+import { verifyCheckoutAmount } from './payment.js';
 
 const API = import.meta.env.VITE_BOOKING_API || SITE.api;
 const GROUP_MIN = 3; // seats for the group discount (single-workshop bookings only)
 const GROUP_PCT = 10;
 const MAX_SEATS = 10; // bigger groups: WhatsApp
-const DAY = 864e5;
 
 const ROLES = ['Trainer', 'Student', 'Athlete', 'Other'];
 const SOURCES = ['Instagram', 'Friend', 'Gym', 'WhatsApp', 'Other'];
@@ -130,8 +131,7 @@ function SelectField({ value, onChange, options, placeholder, ...ariaProps }) {
   );
 }
 
-const batchEnd = (date) => new Date(`${date}T23:59:59+05:30`).getTime();
-const isEarly = (date, now) => now <= batchEnd(date) - WORKSHOP.earlyBirdDays * DAY;
+const isEarly = (date, now) => now <= earlyBirdEnd(date, WORKSHOP.earlyBirdDays);
 
 /** Same rules as the server's priceBooking(). */
 function quote(pkg, batch, seats, now) {
@@ -206,7 +206,7 @@ const emptyForm = (batch) => ({
   source: '',
 });
 
-export default function RegisterModal({ open, onClose, offer, initialPackage = 'single' }) {
+export default function RegisterModal({ open, onClose, offer, initialPackage = 'single', initialBatch }) {
   const [form, setForm] = useState(() => emptyForm(offer.batch.id));
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle'); // idle | creating | paying | verifying | done
@@ -222,6 +222,7 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
   // Opening: start from the package the visitor clicked; load live seats; preload checkout.
   useEffect(() => {
     if (!open) return;
+    setForm((f) => ({ ...f, batch: initialBatch || (batchStart(f.batch) > Date.now() ? f.batch : offer.batch.id) }));
     // initialPackage: 'single' | a COMBOS id | 'group' (this workshop, starting at the group size)
     if (initialPackage === 'group') setForm((f) => ({ ...f, pkg: 'single', seats: Math.max(f.seats, GROUP_MIN), attendees: Array.from({ length: Math.max(f.seats, GROUP_MIN) - 1 }, (_, i) => f.attendees[i] || '') }));
     else setForm((f) => ({ ...f, pkg: COMBOS.some((c) => c.id === initialPackage) ? initialPackage : 'single' }));
@@ -233,7 +234,13 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
     return () => {
       alive = false;
     };
-  }, [open, initialPackage]);
+  }, [open, initialPackage, initialBatch]);
+
+  // An open page can stay up through Sunday. Retire a batch as soon as it starts.
+  useEffect(() => {
+    if (!open) return;
+    setForm((f) => batchStart(f.batch) <= Date.now() ? { ...f, batch: offer.batch.id } : f);
+  }, [open, offer.batch.id]);
 
   useEffect(() => {
     if (!open) return;
@@ -275,11 +282,11 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
   const combo = COMBOS.find((c) => c.id === form.pkg);
   const slugs = combo ? [WORKSHOP.slug, ...combo.workshops.filter((s) => s !== WORKSHOP.slug)] : [WORKSHOP.slug];
   const seatsLeftFor = (slug, date) => live?.workshops?.[slug]?.batches?.find((b) => b.date === date)?.seats_left;
-  const openDates = (slug) => (slug === WORKSHOP.slug ? offer.upcoming.map((b) => b.date) : (WORKSHOP_DATES[slug]?.batches || []).filter((d) => batchEnd(d) >= now));
+  const openDates = (slug) => getUpcomingBatches(slug === WORKSHOP.slug ? WORKSHOP : WORKSHOP_DATES[slug], now).map((b) => b.date);
   const dateOf = (slug) => {
     if (slug === WORKSHOP.slug) return form.batch;
     const list = openDates(slug);
-    return form.dates[slug] || list.find((d) => seatsLeftFor(slug, d) !== 0) || list[0] || '';
+    return (list.includes(form.dates[slug]) && form.dates[slug]) || list.find((d) => seatsLeftFor(slug, d) !== 0) || list[0] || '';
   };
   const shortOf = (slug) => (slug === WORKSHOP.slug ? WORKSHOP.short : WORKSHOP_DATES[slug]?.short || slug);
   const dateKey = (slug) => (slug === WORKSHOP.slug ? 'batch' : `date-${slug}`);
@@ -313,7 +320,8 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
     for (const slug of slugs) {
       const date = dateOf(slug);
       const left = seatsLeftFor(slug, date);
-      if (!date) er[dateKey(slug)] = 'Choose a date';
+      if (!date || !openDates(slug).includes(date)) er[dateKey(slug)] = 'Choose an upcoming date';
+      else if (live?.workshops?.[slug]?.batches && !live.workshops[slug].batches.some((b) => b.date === date)) er[dateKey(slug)] = 'Online booking is not open for this date yet. Choose another Sunday or contact our team.';
       else if (left !== undefined && left < form.seats) er[dateKey(slug)] = left ? `Only ${left} seats left on this date` : 'This date is full. Choose another one.';
     }
     setErrors(er);
@@ -352,6 +360,7 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
           batch_date: form.batch,
           batch_dates: combo ? Object.fromEntries(slugs.map((s) => [s, dateOf(s)])) : undefined,
           seats: form.seats,
+          expected_amount: price.total,
           customer,
           attendees: form.attendees.map((a) => a.trim()).filter(Boolean),
           heard_from: form.source,
@@ -360,6 +369,7 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
         }),
         loadCheckout(),
       ]);
+      verifyCheckoutAmount(order, price.total);
     } catch (err) {
       setStatus('idle');
       setNotice({ tone: 'error', text: err.message });
@@ -436,7 +446,8 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
     const hint = left !== undefined && left > 0 && left <= 10 ? `Only ${left} seats left` : own && WORKSHOP.timeLabel && !/tba/i.test(WORKSHOP.timeLabel) ? WORKSHOP.timeLabel : null;
     const dateOptions = openDates(slug).map((d) => {
       const l = seatsLeftFor(slug, d);
-      return { value: d, label: `${formatDate(d)}${l === 0 ? ' · Full' : ''}`, disabled: l === 0 };
+      const pending = live?.workshops?.[slug]?.batches && !live.workshops[slug].batches.some((b) => b.date === d);
+      return { value: d, label: `${formatDate(d)}${l === 0 ? ' · Full' : pending ? ' · Booking opens soon' : ''}`, disabled: l === 0 };
     });
     return (
       <div key={slug}>
