@@ -1684,11 +1684,7 @@ h2 em {
     font-size: 3.1rem;
   }
   .hero .cta-row {
-    display: grid;
-    grid-template-columns: 1fr;
-  }
-  .hero .cta-row .btn {
-    width: 100%;
+    display: none;
   }
   .hero-stats li {
     padding: 0 16px;
