@@ -8,6 +8,7 @@ export const SITE = {
   whatsapp: '', // TODO: WhatsApp number with country code, digits only, e.g. '9198XXXXXXXX'
   phone: '', // TODO: shown in the footer, e.g. '+91 98XXX XXXXX'
   address: 'M-11 & M-12, 2nd Floor, Safal Square, Opp. Prime Shoppers, Vesu, Rundh, Surat, Gujarat – 395007',
+  shortAddress: 'Safal Square, Vesu, Surat',
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=M-11+%26+M-12%2C+2nd+Floor%2C+Safal+Square%2C+Opp.+Prime+Shoppers%2C+Vesu%2C+Rundh%2C+Surat%2C+Gujarat+395007',
   // Bookings and payments go through the FG API (Razorpay: Gomzi Consulting). Orders show in Gomzi admin > FGIIT > All Order.
   api: 'https://api.fggroup.in/public/v1/fgiit-workshop',

@@ -235,7 +235,7 @@ export function TopBar({ offer }) {
             <Icon name="clock" size={15} /> {time}
           </li>
           <li className="tb-hide">
-            <Icon name="pin" size={15} /> {SITE.address}
+            <Icon name="pin" size={15} /> {SITE.shortAddress || SITE.address}
           </li>
           <li className="tb-hide-md">
             <Icon name="users" size={15} /> {offer.seatsTaken > 0 ? `${offer.seatsLeft} seats left` : `Only ${WORKSHOP.seatsTotal} seats`}

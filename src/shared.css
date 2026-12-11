@@ -371,8 +371,11 @@ p {
   background: transparent;
   padding-left: 0;
 }
-.rf-phone input:focus {
+.rf-field .rf-phone input:focus {
   outline: none;
+  background: transparent;
+  box-shadow: none;
+  border-color: transparent;
 }
 .rf-field input:focus,
 .rf-field select:focus,
