@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { SITE, WORKSHOP } from './data.js';
 import { earlyBirdEnd, getUpcomingBatches } from './workshop-dates.js';
+import { useWorkshopCatalog } from './useWorkshopCatalog.js';
 
 export const formatINR = (n) => '₹' + Number(n).toLocaleString('en-IN');
 
@@ -56,19 +57,25 @@ function useNow(interval = 1000) {
 }
 
 /**
- * Everything price- and seat-related, worked out from data.js:
+ * Published dates and seats come from the API; local content supplies workshop pricing.
  * next open batch, early-bird price (ends WORKSHOP.earlyBirdDays before the batch), live countdown, seats left.
  */
 export function useOffer() {
   const now = useNow();
-  const upcoming = getUpcomingBatches(WORKSHOP, now);
-  const batch = upcoming[0];
-  const ebEnd = new Date(earlyBirdEnd(batch.date, WORKSHOP.earlyBirdDays));
-  const diff = Math.max(0, ebEnd.getTime() - now);
-  const early = now <= ebEnd.getTime();
-  const seatsTaken = batch.seatsTaken || 0;
-  const seatsLeft = Math.max(0, WORKSHOP.seatsTotal - seatsTaken);
+  const { catalog, loading, error, refresh } = useWorkshopCatalog();
+  const upcoming = getUpcomingBatches(catalog?.workshops?.[WORKSHOP.slug], now);
+  const batch = upcoming[0] || null;
+  const ebEnd = batch ? new Date(earlyBirdEnd(batch.date, WORKSHOP.earlyBirdDays)) : null;
+  const diff = ebEnd ? Math.max(0, ebEnd.getTime() - now) : 0;
+  const early = Boolean(ebEnd && now <= ebEnd.getTime());
+  const seatsTaken = batch?.seatsTaken || 0;
+  const seatsLeft = batch ? (batch.seats_left ?? Math.max(0, WORKSHOP.seatsTotal - seatsTaken)) : 0;
   return {
+    catalog,
+    loading,
+    error,
+    refreshCatalog: refresh,
+    dateLabel: loading ? 'Loading dates…' : batch ? formatDate(batch.date) : error ? 'Dates unavailable' : 'New dates coming soon',
     batch,
     upcoming,
     early,
@@ -84,13 +91,15 @@ export function useOffer() {
     },
     seatsTaken,
     seatsLeft,
-    soldOut: seatsLeft === 0,
+    soldOut: Boolean(batch && seatsLeft === 0),
   };
 }
 
 /** Short human line about seats. Only shows urgency when it is true. */
 export const seatLine = (o) =>
-  o.soldOut
+  !o.batch
+    ? o.dateLabel
+    : o.soldOut
     ? 'This batch is full. Join the waitlist.'
     : o.seatsTaken > 0
       ? `Only ${o.seatsLeft} of ${WORKSHOP.seatsTotal} seats left`
@@ -199,7 +208,7 @@ export function MobileBar({ offer, onRegister }) {
   return (
     <div className="mbar" role="region" aria-label="Quick register">
       <button className="mbar-cta" onClick={onRegister}>
-        <span>{offer.soldOut ? 'Join waitlist' : 'Register now'}</span>
+        <span>{!offer.batch ? 'Check dates' : offer.soldOut ? 'Join waitlist' : 'Register now'}</span>
         <strong>{formatINR(offer.price)}</strong>
       </button>
       <a className="mbar-wa" href={waLink()} target="_blank" rel="noreferrer" aria-label="Ask on WhatsApp">
@@ -220,7 +229,7 @@ export function TopBar({ offer }) {
         </span>
         <ul className="tb-facts">
           <li>
-            <Icon name="calendar" size={15} /> {formatDate(offer.batch.date)}
+            <Icon name="calendar" size={15} /> {offer.dateLabel}
           </li>
           <li className="tb-hide">
             <Icon name="clock" size={15} /> {time}

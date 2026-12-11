@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { COMBOS, SITE, WORKSHOP, WORKSHOP_DATES } from './data.js';
 import { formatDate, formatINR, Icon, waLink } from './shared.jsx';
-import { batchStart, earlyBirdEnd, getUpcomingBatches } from './workshop-dates.js';
+import { earlyBirdEnd, getUpcomingBatches } from './workshop-dates.js';
 import { verifyCheckoutAmount } from './payment.js';
 
 const API = import.meta.env.VITE_BOOKING_API || SITE.api;
@@ -97,6 +97,7 @@ function SelectField({ value, onChange, options, placeholder, ...ariaProps }) {
         aria-expanded={open}
         onClick={toggle}
         onKeyDown={onKeyDown}
+        disabled={options.length === 0}
         {...ariaProps}
       >
         <span>{selected ? selected.label : placeholder || 'Select…'}</span>
@@ -207,12 +208,13 @@ const emptyForm = (batch) => ({
 });
 
 export default function RegisterModal({ open, onClose, offer, initialPackage = 'single', initialBatch }) {
-  const [form, setForm] = useState(() => emptyForm(offer.batch.id));
+  const [form, setForm] = useState(() => emptyForm(offer.batch?.id || ''));
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle'); // idle | creating | paying | verifying | done
   const [notice, setNotice] = useState(null); // { tone: 'error' | 'info', text }
   const [booking, setBooking] = useState(null);
-  const [live, setLive] = useState(null); // availability from the API (seats left, other workshops' next batch)
+  const live = offer.catalog;
+  const availableDates = offer.upcoming.map((batch) => batch.date).join(',');
   const firstField = useRef(null);
   const dialog = useRef(null);
   const busy = status === 'creating' || status === 'paying' || status === 'verifying';
@@ -222,25 +224,21 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
   // Opening: start from the package the visitor clicked; load live seats; preload checkout.
   useEffect(() => {
     if (!open) return;
-    setForm((f) => ({ ...f, batch: initialBatch || (batchStart(f.batch) > Date.now() ? f.batch : offer.batch.id) }));
+    setForm((f) => ({ ...f, batch: offer.upcoming.some((b) => b.date === initialBatch) ? initialBatch : offer.upcoming.some((b) => b.date === f.batch) ? f.batch : offer.batch?.id || '' }));
     // initialPackage: 'single' | a COMBOS id | 'group' (this workshop, starting at the group size)
     if (initialPackage === 'group') setForm((f) => ({ ...f, pkg: 'single', seats: Math.max(f.seats, GROUP_MIN), attendees: Array.from({ length: Math.max(f.seats, GROUP_MIN) - 1 }, (_, i) => f.attendees[i] || '') }));
     else setForm((f) => ({ ...f, pkg: COMBOS.some((c) => c.id === initialPackage) ? initialPackage : 'single' }));
-    let alive = true;
-    api('/availability')
-      .then((d) => alive && setLive(d))
-      .catch(() => {});
+    offer.refreshCatalog();
     loadCheckout();
-    return () => {
-      alive = false;
-    };
-  }, [open, initialPackage, initialBatch]);
+  }, [open, initialPackage, initialBatch, offer.refreshCatalog]);
 
-  // An open page can stay up through Sunday. Retire a batch as soon as it starts.
+  // An admin can remove or close a date while this form is open.
   useEffect(() => {
     if (!open) return;
-    setForm((f) => batchStart(f.batch) <= Date.now() ? { ...f, batch: offer.batch.id } : f);
-  }, [open, offer.batch.id]);
+    const dates = availableDates.split(',').filter(Boolean);
+    setForm((f) => dates.includes(f.batch) ? f : { ...f, batch: dates[0] || '' });
+    setErrors((er) => ({ ...er, batch: undefined }));
+  }, [open, availableDates]);
 
   useEffect(() => {
     if (!open) return;
@@ -282,7 +280,7 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
   const combo = COMBOS.find((c) => c.id === form.pkg);
   const slugs = combo ? [WORKSHOP.slug, ...combo.workshops.filter((s) => s !== WORKSHOP.slug)] : [WORKSHOP.slug];
   const seatsLeftFor = (slug, date) => live?.workshops?.[slug]?.batches?.find((b) => b.date === date)?.seats_left;
-  const openDates = (slug) => getUpcomingBatches(slug === WORKSHOP.slug ? WORKSHOP : WORKSHOP_DATES[slug], now).map((b) => b.date);
+  const openDates = (slug) => getUpcomingBatches(live?.workshops?.[slug], now).map((b) => b.date);
   const dateOf = (slug) => {
     if (slug === WORKSHOP.slug) return form.batch;
     const list = openDates(slug);
@@ -321,7 +319,7 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
       const date = dateOf(slug);
       const left = seatsLeftFor(slug, date);
       if (!date || !openDates(slug).includes(date)) er[dateKey(slug)] = 'Choose an upcoming date';
-      else if (live?.workshops?.[slug]?.batches && !live.workshops[slug].batches.some((b) => b.date === date)) er[dateKey(slug)] = 'Online booking is not open for this date yet. Choose another Sunday or contact our team.';
+      else if (live?.workshops?.[slug]?.batches && !live.workshops[slug].batches.some((b) => b.date === date)) er[dateKey(slug)] = 'This date is no longer available. Choose another date or contact our team.';
       else if (left !== undefined && left < form.seats) er[dateKey(slug)] = left ? `Only ${left} seats left on this date` : 'This date is full. Choose another one.';
     }
     setErrors(er);
@@ -343,6 +341,10 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
   const submit = async (e) => {
     e.preventDefault();
     if (busy) return;
+    if (!live || !form.batch || slugs.some((slug) => !dateOf(slug))) {
+      setNotice({ tone: 'info', text: 'Please choose an available date for each workshop before paying.' });
+      return;
+    }
     const { ok, digits } = validate();
     if (!ok) {
       setTimeout(() => dialog.current?.querySelector('[aria-invalid="true"]')?.focus(), 0);
@@ -409,7 +411,7 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
     onClose();
     setTimeout(() => {
       setStatus('idle');
-      setForm(emptyForm(offer.batch.id));
+      setForm(emptyForm(offer.batch?.id || ''));
       setErrors({});
       setNotice(null);
       setBooking(null);
@@ -443,18 +445,17 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
     const value = dateOf(slug);
     const left = seatsLeftFor(slug, value);
     const own = slug === WORKSHOP.slug;
-    const hint = left !== undefined && left > 0 && left <= 10 ? `Only ${left} seats left` : own && WORKSHOP.timeLabel && !/tba/i.test(WORKSHOP.timeLabel) ? WORKSHOP.timeLabel : null;
+    const hint = !openDates(slug).length ? offer.loading ? 'Loading available dates…' : 'New dates will be announced soon.' : left !== undefined && left > 0 && left <= 10 ? `Only ${left} seats left` : own && WORKSHOP.timeLabel && !/tba/i.test(WORKSHOP.timeLabel) ? WORKSHOP.timeLabel : null;
     const dateOptions = openDates(slug).map((d) => {
       const l = seatsLeftFor(slug, d);
-      const pending = live?.workshops?.[slug]?.batches && !live.workshops[slug].batches.some((b) => b.date === d);
-      return { value: d, label: `${formatDate(d)}${l === 0 ? ' · Full' : pending ? ' · Booking opens soon' : ''}`, disabled: l === 0 };
+      return { value: d, label: `${formatDate(d)}${l === 0 ? ' · Full' : ''}`, disabled: l === 0 };
     });
     return (
       <div key={slug}>
         {field(
           dateKey(slug),
           combo ? `${shortOf(slug)} date` : 'Batch date',
-          <SelectField value={value} onChange={pickDate(slug)} options={dateOptions} {...aria(dateKey(slug))} />,
+          <SelectField value={value} onChange={pickDate(slug)} options={dateOptions} placeholder={offer.loading ? 'Loading dates…' : 'Dates coming soon'} {...aria(dateKey(slug))} />,
           hint
         )}
       </div>
@@ -647,7 +648,7 @@ export default function RegisterModal({ open, onClose, offer, initialPackage = '
               </p>
             )}
 
-            <button className="rf-submit" type="submit" disabled={busy}>
+            <button className="rf-submit" type="submit" disabled={busy || !live || slugs.some((slug) => !dateOf(slug))}>
               {busy && <span className="rf-spin" aria-hidden="true" />}
               {payLabel}
               {!busy && <Icon name="arrow" />}

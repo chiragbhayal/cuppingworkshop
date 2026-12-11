@@ -27,13 +27,15 @@ body {
 /* Hide the page and registration scrollbars while preserving normal scrolling. */
 html,
 body,
-.rf-dialog {
+.rf-dialog,
+.rf-select-menu {
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
 html::-webkit-scrollbar,
 body::-webkit-scrollbar,
-.rf-dialog::-webkit-scrollbar {
+.rf-dialog::-webkit-scrollbar,
+.rf-select-menu::-webkit-scrollbar {
   display: none;
   width: 0;
   height: 0;
@@ -1008,6 +1010,8 @@ p {
   left: 0;
   right: 0;
   top: calc(100% + 6px);
+  max-height: min(320px, 50dvh);
+  overflow-y: auto;
   z-index: 30;
   display: flex;
   flex-direction: column;

@@ -7,8 +7,8 @@ export const SITE = {
   brand: 'FGIIT Fitness Academy',
   whatsapp: '', // TODO: WhatsApp number with country code, digits only, e.g. '9198XXXXXXXX'
   phone: '', // TODO: shown in the footer, e.g. '+91 98XXX XXXXX'
-  address: 'FGIIT Academy, Surat', // TODO: full street address
-  mapsUrl: 'https://maps.google.com/?q=FGIIT+Academy+Surat', // TODO: exact Google Maps link
+  address: 'M-11 & M-12, 2nd Floor, Safal Square, Opp. Prime Shoppers, Vesu, Rundh, Surat, Gujarat – 395007',
+  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=M-11+%26+M-12%2C+2nd+Floor%2C+Safal+Square%2C+Opp.+Prime+Shoppers%2C+Vesu%2C+Rundh%2C+Surat%2C+Gujarat+395007',
   // Bookings and payments go through the FG API (Razorpay: Gomzi Consulting). Orders show in Gomzi admin > FGIIT > All Order.
   api: 'https://api.fggroup.in/public/v1/fgiit-workshop',
   links: { terms: '#', privacy: '#', refund: '#' }, // TODO: Razorpay needs these pages live
@@ -25,13 +25,7 @@ export const WORKSHOP = {
   format: '1-day workshop',
   timeLabel: '9:30 AM – 5:30 PM',
   seatsTotal: 25,
-  // Five upcoming Sundays. Keep the booking API catalog in sync with this recurrence.
-  schedule: { firstDate: '2027-01-10', intervalDays: 7, count: 5, startsAt: '09:30' },
-  // Optional per-date seat overrides; never carry a past batch's seats into a new Sunday.
-  batches: [
-    { id: '2027-01-10', date: '2027-01-10', seatsTaken: 0 },
-    { id: '2027-02-14', date: '2027-02-14', seatsTaken: 0 },
-  ],
+  // Dates and paid-seat availability are loaded from the API's admin-managed schedule.
 };
 
 export const FACULTY = {
@@ -124,13 +118,12 @@ export const INCLUDES = [
   'Lunch with the faculty and participants',
 ];
 
-// One schedule per workshop drives both the overview and combo date selectors.
-// The booking API must accept these rolling dates before deployment.
+// Display metadata only. Booking dates come exclusively from the API.
 export const WORKSHOP_DATES = {
-  cupping: { short: WORKSHOP.short, name: WORKSHOP.name, description: 'Cupping techniques, recovery stretching and a full client session.', duration: '8 hours', schedule: WORKSHOP.schedule },
-  peptide: { short: 'Peptide Science', name: 'Peptide & Anabolic Science', description: 'An educational introduction to peptide science, research and responsible practice.', duration: '4 hours', schedule: { firstDate: '2027-01-17', intervalDays: 7, count: 5, startsAt: '00:00' } },
-  strength: { short: 'Weightlifting & Powerlifting', name: 'Weightlifting & Powerlifting', description: 'Lifting technique, coached practicals and strength programming.', duration: '8 hours', schedule: { firstDate: '2027-01-24', intervalDays: 7, count: 5, startsAt: '09:30' } },
-  nutrition: { short: 'Healthy Recipes', name: 'Healthy & Weight Loss Recipes', description: 'Practical recipe sessions, meal planning and everyday nutrition.', duration: '8 hours', schedule: { firstDate: '2027-01-31', intervalDays: 7, count: 5, startsAt: '09:30' } },
+  cupping: { short: WORKSHOP.short, name: WORKSHOP.name, description: 'Cupping techniques, recovery stretching and a full client session.', duration: '8 hours' },
+  peptide: { short: 'Peptide Science', name: 'Peptide & Anabolic Science', description: 'An educational introduction to peptide science, research and responsible practice.', duration: '4 hours' },
+  strength: { short: 'Weightlifting & Powerlifting', name: 'Weightlifting & Powerlifting', description: 'Lifting technique, coached practicals and strength programming.', duration: '8 hours' },
+  nutrition: { short: 'Healthy Recipes', name: 'Healthy & Weight Loss Recipes', description: 'Practical recipe sessions, meal planning and everyday nutrition.', duration: '8 hours' },
 };
 
 export const COMBOS = [
@@ -142,10 +135,10 @@ export const FAQS = [
   { q: 'Do I need a physio background?', a: 'No. Basic gym or training experience is enough. We start from the fundamentals.' },
   { q: 'What should I bring and wear?', a: 'Comfortable training clothes, a water bottle and a notebook. Everything else is provided.' },
   { q: 'Is lunch included?', a: 'Yes. Lunch is provided and included in your workshop fee. We break from 1:00 PM to 2:00 PM so you can eat together, meet the faculty and connect with the other participants.' },
-  { q: 'Can I choose a later workshop date?', a: 'Yes. Choose from the next five Sunday batches when you register. The dates update automatically as each workshop begins.' },
+  { q: 'Can I choose a later workshop date?', a: 'Yes. Choose from the available workshop dates when you register. New dates appear as soon as they are announced. For the all-four package, choose a date for each workshop.' },
   { q: 'What certificate will I get?', a: 'An FGIIT Certificate of Participation with a unique ID you can verify.' },
   { q: 'Can I pay in parts or as a group?', a: 'Coming as 3 or more? Choose the number of seats when you book and each seat gets 10% off automatically. One payment covers everyone.' },
   { q: 'Can I get a refund?', a: 'No. Workshop fees are non-refundable once your seat is booked.' },
-  { q: 'Where is the venue? Is there parking?', a: 'FGIIT Academy, Surat. The exact address, map and parking details are sent with your ticket.' },
+  { q: 'Where is the venue? Is there parking?', a: 'M-11 & M-12, 2nd Floor, Safal Square, Opp. Prime Shoppers, Vesu, Rundh, Surat, Gujarat – 395007. Map and parking details are sent with your ticket.' },
   { q: 'Who do I contact for questions?', a: 'Tap the WhatsApp button anywhere on this page and our team will reply.' },
 ];

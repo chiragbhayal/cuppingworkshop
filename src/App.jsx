@@ -146,10 +146,10 @@ export default function App() {
     setOpen(true);
   }, []);
   const close = useCallback(() => setOpen(false), []);
-  const cta = offer.soldOut ? 'Join the waitlist' : 'Reserve my seat';
+  const cta = !offer.batch ? 'Check workshop dates' : offer.soldOut ? 'Join the waitlist' : 'Reserve my seat';
 
   const facts = [
-    ['calendar', formatDate(offer.batch.date, { weekday: 'short', day: 'numeric', month: 'short' })],
+    ['calendar', offer.batch ? formatDate(offer.batch.date, { weekday: 'short', day: 'numeric', month: 'short' }) : offer.dateLabel],
     ['clock', WORKSHOP.timeLabel],
     ['spark', `${WORKSHOP.hours} hrs · hands-on`],
     ['pin', SITE.address],
@@ -176,7 +176,7 @@ export default function App() {
             <a href="#faq">FAQ</a>
           </nav>
           <button className="btn btn-sm" onClick={register}>
-            Reserve · {formatINR(offer.price)}
+            {offer.batch ? `Reserve · ${formatINR(offer.price)}` : 'Check dates'}
           </button>
         </div>
       </header>
@@ -481,14 +481,14 @@ export default function App() {
           </div>
           <ol className="workshop-list">
             {Object.entries(WORKSHOP_DATES).map(([slug, workshop], i) => {
-              const next = getUpcomingBatches(workshop)[0];
+              const next = getUpcomingBatches(offer.catalog?.workshops?.[slug])[0];
               return (
                 <li key={slug} className="workshop-card" data-reveal data-spot style={{ '--d': i % 2 }}>
                   <span className="workshop-number">{pad(i + 1)}</span>
                   <div>
                     <h3>{workshop.name}</h3>
                     <p>{workshop.description}</p>
-                    <span className="workshop-meta"><Icon name="clock" size={15} /> {workshop.duration}<span>·</span><Icon name="calendar" size={15} /> {formatDate(next.date)}</span>
+                    <span className="workshop-meta"><Icon name="clock" size={15} /> {workshop.duration}<span>·</span><Icon name="calendar" size={15} /> {next ? formatDate(next.date) : offer.loading ? 'Loading dates…' : 'Dates coming soon'}</span>
                   </div>
                 </li>
               );
@@ -519,12 +519,14 @@ export default function App() {
                 ))}
               </ul>
               <div className="upcoming-batches">
-                <h3>Choose your Sunday</h3>
+                <h3>Choose your workshop date</h3>
                 <p>{WORKSHOP.timeLabel} · {SITE.address}</p>
+                {offer.error && <p role="alert">{offer.error} <button className="dates-retry" onClick={offer.refreshCatalog}>Try again</button></p>}
+                {!offer.upcoming.length && <p role="status">{offer.loading ? 'Loading available dates…' : offer.error ? 'Workshop dates are temporarily unavailable.' : 'New workshop dates will be announced soon.'}</p>}
                 <div className="batch-options" aria-label="Upcoming cupping workshop dates">
-                  {offer.upcoming.map((batch, i) => (
+                  {offer.upcoming.slice(0, 5).map((batch, i) => (
                     <button key={batch.id} className="batch-option" onClick={() => register('single', batch.date)}>
-                      <small>{i === 0 ? 'Next batch' : 'Sunday batch'}</small>
+                      <small>{i === 0 ? 'Next batch' : formatDate(batch.date, { weekday: 'long' })}</small>
                       <b>{formatDate(batch.date, { day: 'numeric', month: 'short' })}</b>
                       <span>{batch.date.slice(0, 4)} <Icon name="arrow" size={14} /></span>
                     </button>
@@ -559,7 +561,7 @@ export default function App() {
                   <Logo size={30} />
                   <span>
                     <b>{WORKSHOP.short}</b>
-                    <small>{formatDate(offer.batch.date)} · Surat</small>
+                    <small>{offer.dateLabel} · Surat</small>
                   </span>
                 </div>
                 <div className="t-price">
@@ -584,7 +586,7 @@ export default function App() {
                     </div>
                   </div>
                 ) : (
-                  <p className="t-note">Early bird has closed for this batch.</p>
+                  <p className="t-note">{offer.batch ? 'Early bird has closed for this batch.' : offer.dateLabel}</p>
                 )}
               </div>
               <div className="t-bottom">

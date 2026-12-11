@@ -1203,6 +1203,14 @@ h2 em {
   font-size: .85rem;
   color: var(--muted);
 }
+.dates-retry {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-deep);
+  text-decoration: underline;
+  font-weight: 700;
+}
 .batch-options {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
