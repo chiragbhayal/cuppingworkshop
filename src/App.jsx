@@ -4,6 +4,8 @@ import { getUpcomingBatches } from './workshop-dates.js';
 import { useReveal, useOffer, seatLine, formatINR, formatDate, waLink, pad, Faq, Logo, Icon, MobileBar, TopBar, bookable } from './shared.jsx';
 import RegisterModal from './RegisterModal.jsx';
 import SiteFooter from './SiteFooter.jsx';
+import CertificateCarousel from './CertificateCarousel.jsx';
+import WorkshopGallery from './WorkshopGallery.jsx';
 
 /* CUPPING — "wellness retreat".
    Light, airy and premium, in the same calm family as the Nutrition and Peptide pages but its own look:
@@ -172,6 +174,7 @@ export default function App() {
             <a href="#learn">What you learn</a>
             <a href="#day">The day</a>
             <a href="#workshops">Workshops</a>
+            <a href="#certificate">Certificate</a>
             <a href="#price">Pricing</a>
             <a href="#faq">FAQ</a>
           </nav>
@@ -457,16 +460,9 @@ export default function App() {
                   <span className="label">Inside FGIIT</span>
                   <h2>Real people. <em>Shared learning.</em></h2>
                 </div>
-                <p>A look at our academy events and the community you will be learning with.</p>
+                <p>A closer look at cupping and recovery demonstrations at FGIIT.</p>
               </div>
-              <div className="workshop-gallery">
-                {GALLERY.map((photo, i) => (
-                  <figure key={photo.src} data-reveal style={{ '--d': i }}>
-                    <img src={photo.src} alt={photo.alt} loading="lazy" width="640" height="480" />
-                    <figcaption>{photo.caption}</figcaption>
-                  </figure>
-                ))}
-              </div>
+              <WorkshopGallery photos={GALLERY} />
             </div>
           </section>
         )}
@@ -498,6 +494,20 @@ export default function App() {
             <p><b>Make it a complete learning series.</b> All four workshops for {formatINR(COMBOS.find((c) => c.id === 'all-4').price)}.</p>
             <button className="btn btn-sm" onClick={() => register('all-4')}>Choose all 4 workshops <Icon name="arrow" size={16} /></button>
           </div>
+        </section>
+
+        {/* CERTIFICATE */}
+        <section className="section wrap certificate-section" id="certificate" aria-labelledby="certificate-title">
+          <div className="certificate-copy" data-reveal>
+            <span className="label">FGIIT certification</span>
+            <h2 id="certificate-title">A closer look at <em>our certificates.</em></h2>
+            <p>A glimpse of FGIIT graduates and the certificates they have earned.</p>
+            <p className="certificate-note">Your 1-day Cupping &amp; Recovery workshop includes an FGIIT Certificate of Participation.</p>
+          </div>
+          <CertificateCarousel photos={[
+            { src: './certificate-graduate-1-original.jpg', alt: 'An FGIIT graduate holding two framed certificates in a gym', width: 1500, height: 1500 },
+            { src: './certificate-graduate-2.png', alt: 'An FGIIT graduate holding Group Instructor Masterclass certificates', width: 1261, height: 1247 },
+          ]} />
         </section>
 
         {/* PRICE */}
@@ -626,7 +636,7 @@ export default function App() {
             <div className="final" data-reveal>
               <span className="final-glow" aria-hidden="true" />
               <div className="final-photo" aria-hidden="true">
-                <img src="./spa-cupping.jpg" alt="" width="1536" height="1024" loading="lazy" />
+                <img src="./workshop/cupping-practical.png" alt="" width="1089" height="1444" loading="lazy" />
               </div>
               <div className="final-copy">
                 <h2>

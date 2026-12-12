@@ -125,6 +125,51 @@ h2 em {
   background: var(--accent);
 }
 
+/* Certificate photos */
+.certificate-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 80px);
+  scroll-margin-top: 100px;
+}
+.certificate-copy h2 {
+  margin: 18px 0;
+}
+.certificate-copy > p {
+  color: var(--muted);
+}
+.certificate-copy .certificate-note {
+  margin-top: 24px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+.certificate-preview {
+  width: 100%;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: var(--sh-2);
+}
+.certificate-preview a,
+.certificate-preview img {
+  border-radius: 8px;
+}
+.certificate-preview a:focus-visible {
+  outline: 3px solid var(--accent-deep);
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .certificate-section {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Buttons */
 .btn {
   position: relative;
@@ -1111,11 +1156,31 @@ h2 em {
   border-block: 1px solid var(--line);
 }
 .workshop-gallery {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
   gap: 20px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  cursor: grab;
+}
+.workshop-gallery::-webkit-scrollbar {
+  display: none;
+}
+.workshop-gallery:focus-visible {
+  outline: 3px solid var(--accent-deep);
+  outline-offset: 5px;
+  border-radius: 22px;
+}
+.workshop-gallery[data-dragging] {
+  scroll-snap-type: none;
+  cursor: grabbing;
+  user-select: none;
 }
 .workshop-gallery figure {
+  flex: 0 0 calc((100% - 40px) / 3);
+  min-width: 0;
+  scroll-snap-align: start;
   margin: 0;
   overflow: hidden;
   background: #fff;
@@ -1127,12 +1192,23 @@ h2 em {
   height: auto;
   aspect-ratio: 4 / 3;
   object-fit: cover;
+  background: var(--paper);
 }
 .workshop-gallery figcaption {
   padding: 14px 18px;
   font-size: .88rem;
   font-weight: 600;
   color: var(--accent-deep);
+}
+@media (max-width: 900px) {
+  .workshop-gallery figure {
+    flex-basis: calc((100% - 20px) / 2);
+  }
+}
+@media (max-width: 640px) {
+  .workshop-gallery figure {
+    flex-basis: 88%;
+  }
 }
 .workshop-list {
   display: grid;
@@ -1651,7 +1727,6 @@ h2 em {
   .faculty-team .faculty-photo {
     width: 96px;
   }
-  .workshop-gallery,
   .workshop-list {
     grid-template-columns: 1fr;
   }

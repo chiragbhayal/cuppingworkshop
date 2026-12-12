@@ -1,0 +1,8 @@
+Tool: built-in imagegen (edit mode)
+Source: public/certificate-graduate-1.png
+Output: public/certificate-graduate-1-enhanced.png
+
+Final prompt:
+Use case: identity-preserve. Asset type: existing graduate certificate photo on a workshop website. Input image 1 is the EDIT TARGET, a small 320 x 316 pixel original photo. Primary request: conservatively restore and upscale this exact photograph to approximately 1280 x 1264 pixels, reducing JPEG blockiness, blur, and pixelation and improving natural edge clarity. Preserve the exact person's identity, facial geometry, expression, hairstyle, body, pose, red-and-blue jacket, grey shirt, both framed certificates, hand positions, gym equipment, composition, crop, lighting and colors. Keep this looking like the same authentic photograph, not a new portrait. Preserve the certificate borders, logos, existing printed text and background signage exactly as visible. Do not invent or rewrite names, qualifications, dates, certificate details or illegible text; where details cannot be recovered, leave them naturally soft rather than fabricate readable text. No beautification, face replacement, new objects, recoloring, extra fingers, dramatic relighting, illustration or oversharpening halos. Improve only image quality and resolution.
+
+Review: The photo is clearer at website display size. Fine certificate lettering cannot be reliably recovered from the low-resolution original. The original file is preserved.

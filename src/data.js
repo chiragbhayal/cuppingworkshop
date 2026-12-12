@@ -38,12 +38,13 @@ export const FACULTY = {
   photoPos: '50% 50%',
 };
 
-// Existing FGIIT event photography, sourced from the main FG Group site's image library.
-// Replace or extend with approved cupping practical photos when supplied.
+// Photos from cupping and recovery demonstrations.
 export const GALLERY = [
-  { src: './workshop/academy-session.webp', alt: 'Faculty speaking to participants at an FGIIT academy event', caption: 'Learning together' },
-  { src: './workshop/academy-participants.webp', alt: 'Participants attending an FGIIT academy session', caption: 'A community of learners' },
-  { src: './workshop/academy-event.webp', alt: 'FGIIT team welcoming participants at an academy event', caption: 'Meet the FGIIT community' },
+  { src: './workshop/cupping-practical.png', alt: 'A practitioner using a hand pump to apply cupping cups to a participant’s back', caption: 'Cupping demonstration', width: 1089, height: 1444 },
+  { src: './workshop/leg-scraping-practical.png', alt: 'A practitioner demonstrating a metal scraping tool on a participant’s leg', caption: 'Leg scraping demonstration', width: 1448, height: 1086 },
+  { src: './workshop/back-scraping-practical.png', alt: 'A practitioner demonstrating a metal scraping tool on a participant’s back', caption: 'Back scraping demonstration', width: 1448, height: 1086 },
+  { src: './workshop/dry-needling-practical.png', alt: 'A practitioner wearing gloves demonstrating needling on a participant’s thigh', caption: 'Needling demonstration', width: 1448, height: 1086 },
+  { src: './workshop/ultrasound-practical.png', alt: 'A practitioner demonstrating an ultrasound probe on a participant’s knee', caption: 'Ultrasound demonstration', width: 1448, height: 1086 },
 ];
 
 export const TESTIMONIALS = []; // TODO after first batch: { quote, name, role }

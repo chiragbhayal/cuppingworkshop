@@ -1,0 +1,32 @@
+.certificate-carousel.workshop-gallery {
+  width: 100%;
+  /* 560px photo plus the card's padding and border. */
+  max-width: 586px;
+  min-width: 0;
+  justify-self: center;
+  gap: 0;
+  border-radius: 20px;
+}
+.certificate-carousel.workshop-gallery .certificate-preview {
+  flex: 0 0 100%;
+}
+.certificate-carousel .certificate-preview a {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--paper);
+}
+.certificate-carousel .certificate-preview img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: contain;
+  user-select: none;
+}
+.certificate-carousel:focus-visible {
+  outline: 3px solid var(--accent-deep);
+  outline-offset: 3px;
+}
