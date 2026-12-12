@@ -151,10 +151,10 @@ export default function App() {
   const cta = !offer.batch ? 'Check workshop dates' : offer.soldOut ? 'Join the waitlist' : 'Reserve my seat';
 
   const facts = [
-    ['calendar', offer.batch ? formatDate(offer.batch.date, { weekday: 'short', day: 'numeric', month: 'short' }) : offer.dateLabel],
-    ['clock', WORKSHOP.timeLabel],
-    ['spark', `${WORKSHOP.hours} hrs · hands-on`],
-    ['pin', SITE.address],
+    ['calendar', 'Date', offer.batch ? formatDate(offer.batch.date, { weekday: 'short', day: 'numeric', month: 'short' }) : offer.dateLabel],
+    ['clock', 'Time', WORKSHOP.timeLabel],
+    ['spark', 'Duration', `${WORKSHOP.hours} hrs · hands-on`],
+    ['pin', 'Venue', SITE.address],
   ];
 
   return (
@@ -248,9 +248,13 @@ export default function App() {
 
           <div className="wrap">
             <ul className="facts" data-reveal style={{ '--d': 3 }} aria-label="Key facts">
-              {facts.map(([ico, v]) => (
-                <li key={ico}>
-                  <Icon name={ico} size={16} /> {v}
+              {facts.map(([ico, label, value]) => (
+                <li key={ico} className={ico === 'pin' ? 'fact-venue' : undefined}>
+                  <span className="fact-icon"><Icon name={ico} size={20} /></span>
+                  <div className="fact-copy">
+                    <span className="fact-label">{label}</span>
+                    <strong className="fact-value">{value}</strong>
+                  </div>
                 </li>
               ))}
             </ul>

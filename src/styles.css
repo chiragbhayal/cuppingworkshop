@@ -535,13 +535,12 @@ h2 em {
 /* Facts row */
 .facts {
   list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 6px;
-  margin: clamp(32px, 4vw, 52px) 0 0;
-  padding: 10px;
-  border-radius: 999px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: clamp(24px, 3vw, 36px) 0 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 22px;
   background: rgba(255, 255, 255, 0.75);
   border: 1px solid var(--line);
   box-shadow: var(--sh-1);
@@ -549,19 +548,49 @@ h2 em {
   -webkit-backdrop-filter: blur(10px);
 }
 .facts li {
-  flex: 1 1 auto;
-  display: inline-flex;
+  min-width: 0;
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border-radius: 999px;
-  font-size: 0.9rem;
-  font-weight: 600;
+  gap: 14px;
+  padding: 20px 24px;
 }
-.facts li + li {
+.facts li:nth-child(2),
+.facts li:nth-child(3) {
   border-left: 1px solid var(--line);
-  border-radius: 0;
+}
+.facts .fact-venue {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--line);
+  background: rgba(239, 243, 228, 0.5);
+  padding-block: 16px;
+}
+.fact-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+}
+.fact-copy {
+  min-width: 0;
+}
+.fact-label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.fact-value {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 .facts .icon {
   color: var(--accent-deep);
@@ -1781,16 +1810,19 @@ h2 em {
     padding: 10px 13px;
   }
   .facts {
-    border-radius: 22px;
-    justify-content: flex-start;
+    grid-template-columns: 1fr;
   }
   .facts li,
-  .facts li + li {
-    flex: 1 1 calc(50% - 6px);
-    justify-content: flex-start;
-    padding: 10px 12px;
+  .facts li:nth-child(2),
+  .facts li:nth-child(3) {
+    padding: 16px;
     border-left: 0;
-    font-size: 0.85rem;
+  }
+  .facts li + li {
+    border-top: 1px solid var(--line);
+  }
+  .facts .fact-value {
+    font-size: 0.9rem;
   }
   .spa-banner {
     aspect-ratio: 4 / 3;
